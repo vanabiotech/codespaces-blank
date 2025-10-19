@@ -1,0 +1,24 @@
+import requests
+
+account_id = 'GB2F6TRMFS66OPRKJ2P57TI2VIKYTY4VJ44FQF4L3CTAXHC3L6SCQFAK'
+account_request_url = f'https://horizon.stellar.org/accounts/{account_id}'
+
+account_response = requests.get(account_request_url)
+data = account_response.json()
+
+print("Account:", data.get('account_id'))
+
+for token in data.get('balances', []):
+    asset_type = token['asset_type']
+    
+    # Normal assets
+    if asset_type == 'liquidity_pool_shares':
+        lp_id = token['liquidity_pool_id']
+        lp_request_url = f'https://horizon.stellar.org/liquidity_pools/{lp_id}'
+        lp_response = requests.get(lp_request_url)
+        lp_data = lp_response.json()
+        for reserve in lp_data.get('reserves'):
+            print(reserve)
+    else:
+        asset_code = token.get('asset_code', 'XLM')
+        print(f"{asset_code}: {token['balance']}")        
